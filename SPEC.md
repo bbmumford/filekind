@@ -57,13 +57,13 @@ Rules:
 
 ## 3. Reading a file
 
-A reader states what it expects: a kind, the newest generation its code reads,
-and optionally the oldest. It reads both header fields **through the engine**
+A reader states what it expects: a kind and the one generation its code reads.
+It reads both header fields **through the engine**
 (the pragmas), which reads the WAL as well as the main file, in one statement
 (`SELECT a.application_id, v.user_version FROM pragma_application_id AS a,
 pragma_user_version AS v`), so both come from one snapshot and a reader racing
 a stamp's commit never sees one field without the other; it refuses the file
-unless it holds that kind at a generation in that range. The refusals are
+unless it holds that kind at that generation. The refusals are
 tried in this order, so one header always earns one name:
 
 | Order | Refusal | When |
@@ -73,11 +73,11 @@ tried in this order, so one header always earns one name:
 | 3 | UnknownKind | the kind byte has no registry row |
 | 4 | WrongKind | the kind is registered but not the one expected |
 | 5 | NoGeneration | user_version is below 1 |
-| 6 | NewerGeneration | user_version is newer than the newest the reader reads |
-| 7 | OlderGeneration | user_version is older than the oldest the reader reads |
+| 6 | NewerGeneration | user_version is newer than the generation the reader reads |
+| 7 | OlderGeneration | user_version is older than the generation the reader reads |
 
-An expectation no file could meet (an unregistered kind, a newest below 1, an
-oldest above the newest) is refused as InvalidArgument before the file is read.
+An expectation no file could meet (an unregistered kind, a generation below 1)
+is refused as InvalidArgument before the file is read.
 
 A cache whose header is refused is rebuilt by its owner; an authoritative file
 whose header is refused is not opened, and the refusal is the reason given.

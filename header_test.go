@@ -16,7 +16,7 @@ func stampRaw(t *testing.T, db Querier, app int64, version int64) {
 }
 
 // TestCheckNamesEveryRefusal: each header earns the one refusal its fields
-// call for, and a header that holds the expected kind at a readable
+// call for, and a header that holds the expected kind at the expected
 // generation passes.
 func TestCheckNamesEveryRefusal(t *testing.T) {
 	ctx := context.Background()
@@ -27,20 +27,19 @@ func TestCheckNamesEveryRefusal(t *testing.T) {
 		want         Want
 		outcome      string
 	}{
-		{"matching kind and generation", fixtureID, 1, Want{Kind: Fixture, Newest: 1}, "ok"},
-		{"older generation than newest", fixtureID, 1, Want{Kind: Fixture, Newest: 3}, "ok"},
-		{"generation at newest", fixtureID, 3, Want{Kind: Fixture, Newest: 3}, "ok"},
-		{"generation at oldest", fixtureID, 2, Want{Kind: Fixture, Newest: 3, Oldest: 2}, "ok"},
-		{"unstamped", 0, 0, Want{Kind: Fixture, Newest: 1}, "Unstamped"},
-		{"user_version without kind", 0, 4, Want{Kind: Fixture, Newest: 1}, "Unstamped"},
-		{"another application", 0x12345678, 1, Want{Kind: Fixture, Newest: 1}, "ForeignFile"},
-		{"negative application_id", -1, 1, Want{Kind: Fixture, Newest: 1}, "ForeignFile"},
-		{"unregistered kind byte", 0x4F5242EE, 1, Want{Kind: Fixture, Newest: 1}, "UnknownKind"},
-		{"another registered kind", int64(RunLedger.ApplicationID()), 1, Want{Kind: Fixture, Newest: 1}, "WrongKind"},
-		{"no generation", fixtureID, 0, Want{Kind: Fixture, Newest: 1}, "NoGeneration"},
-		{"negative generation", fixtureID, -2, Want{Kind: Fixture, Newest: 1}, "NoGeneration"},
-		{"newer generation", fixtureID, 2, Want{Kind: Fixture, Newest: 1}, "NewerGeneration"},
-		{"older than oldest", fixtureID, 1, Want{Kind: Fixture, Newest: 3, Oldest: 2}, "OlderGeneration"},
+		{"matching kind and generation", fixtureID, 1, Want{Kind: Fixture, Generation: 1}, "ok"},
+		{"matching kind and a later generation", fixtureID, 3, Want{Kind: Fixture, Generation: 3}, "ok"},
+		{"unstamped", 0, 0, Want{Kind: Fixture, Generation: 1}, "Unstamped"},
+		{"user_version without kind", 0, 4, Want{Kind: Fixture, Generation: 1}, "Unstamped"},
+		{"another application", 0x12345678, 1, Want{Kind: Fixture, Generation: 1}, "ForeignFile"},
+		{"negative application_id", -1, 1, Want{Kind: Fixture, Generation: 1}, "ForeignFile"},
+		{"unregistered kind byte", 0x4F5242EE, 1, Want{Kind: Fixture, Generation: 1}, "UnknownKind"},
+		{"another registered kind", int64(RunLedger.ApplicationID()), 1, Want{Kind: Fixture, Generation: 1}, "WrongKind"},
+		{"no generation", fixtureID, 0, Want{Kind: Fixture, Generation: 1}, "NoGeneration"},
+		{"negative generation", fixtureID, -2, Want{Kind: Fixture, Generation: 1}, "NoGeneration"},
+		{"newer generation", fixtureID, 2, Want{Kind: Fixture, Generation: 1}, "NewerGeneration"},
+		{"older generation", fixtureID, 1, Want{Kind: Fixture, Generation: 3}, "OlderGeneration"},
+		{"older generation by one", fixtureID, 2, Want{Kind: Fixture, Generation: 3}, "OlderGeneration"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -64,11 +63,10 @@ func TestCheckNamesEveryRefusal(t *testing.T) {
 func TestCheckRefusesAnExpectationNoFileMeets(t *testing.T) {
 	db, _ := newFile(t)
 	for _, w := range []Want{
-		{Kind: 0xEE, Newest: 1},
-		{Kind: 0, Newest: 1},
-		{Kind: Fixture, Newest: 0},
-		{Kind: Fixture, Newest: 2, Oldest: 3},
-		{Kind: Fixture, Newest: 2, Oldest: -1},
+		{Kind: 0xEE, Generation: 1},
+		{Kind: 0, Generation: 1},
+		{Kind: Fixture, Generation: 0},
+		{Kind: Fixture, Generation: -1},
 	} {
 		if _, err := Check(context.Background(), db, w); !errors.Is(err, ErrInvalidArgument) {
 			t.Fatalf("Check(%+v) = %v, want ErrInvalidArgument", w, err)

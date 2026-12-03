@@ -31,10 +31,9 @@ type vectors struct {
 			UserVersion   int32 `json:"userVersion"`
 		} `json:"header"`
 		Checks []struct {
-			Kind    string `json:"kind"`
-			Newest  int32  `json:"newest"`
-			Oldest  int32  `json:"oldest"`
-			Outcome string `json:"outcome"`
+			Kind       string `json:"kind"`
+			Generation int32  `json:"generation"`
+			Outcome    string `json:"outcome"`
 		} `json:"checks"`
 	} `json:"headers"`
 	Digests []struct {
@@ -146,7 +145,7 @@ func TestTursoHeaders(t *testing.T) {
 			t.Errorf("%s: Read = %+v, %v, want %+v", v.File, h, err, want)
 		}
 		for _, c := range v.Checks {
-			_, err := filekind.Check(ctx, db, filekind.Want{Kind: kind(t, c.Kind), Newest: c.Newest, Oldest: c.Oldest})
+			_, err := filekind.Check(ctx, db, filekind.Want{Kind: kind(t, c.Kind), Generation: c.Generation})
 			if got := outcome(err); got != c.Outcome {
 				t.Errorf("%s: Check(%s) = %s, want %s", v.File, c.Kind, got, c.Outcome)
 			}
@@ -255,10 +254,10 @@ func TestTursoStampAndCreate(t *testing.T) {
 // judged by, reads the header through it.
 func TestTursoVerify(t *testing.T) {
 	db := fixture(t, "rows.db")
-	if _, err := filekind.Verify(context.Background(), db, filekind.Want{Kind: filekind.Fixture, Newest: 1}); !errors.Is(err, filekind.ErrUnsafeOpen) {
+	if _, err := filekind.Verify(context.Background(), db, filekind.Want{Kind: filekind.Fixture, Generation: 1}); !errors.Is(err, filekind.ErrUnsafeOpen) {
 		t.Fatalf("Verify on tursogo = %v, want ErrUnsafeOpen", err)
 	}
-	if h, err := filekind.Check(context.Background(), db, filekind.Want{Kind: filekind.Fixture, Newest: 1}); err != nil || h.UserVersion != 1 {
+	if h, err := filekind.Check(context.Background(), db, filekind.Want{Kind: filekind.Fixture, Generation: 1}); err != nil || h.UserVersion != 1 {
 		t.Fatalf("Check on tursogo = %+v, %v", h, err)
 	}
 }
@@ -284,7 +283,7 @@ func TestTursoWrittenFileVerifiesThroughStandardSQLite(t *testing.T) {
 	if err := filekind.Stamp(ctx, conn, filekind.Fixture, 2); err != nil {
 		t.Fatal(err)
 	}
-	want := filekind.Want{Kind: filekind.Fixture, Newest: 2}
+	want := filekind.Want{Kind: filekind.Fixture, Generation: 2}
 	if _, err := filekind.Verify(ctx, conn, want); !errors.Is(err, filekind.ErrUnsafeOpen) {
 		t.Fatalf("Verify on the Turso connection = %v, want ErrUnsafeOpen", err)
 	}

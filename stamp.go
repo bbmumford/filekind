@@ -17,7 +17,7 @@ import (
 // application_id stayed zero. It refuses to lower a generation. Stamping the
 // generation a file already holds is a no-op that still reads back.
 func SetHeader(ctx context.Context, q Querier, kind Kind, generation int32) error {
-	want := Want{Kind: kind, Newest: generation}
+	want := Want{Kind: kind, Generation: generation}
 	if err := want.valid(); err != nil {
 		return err
 	}
@@ -106,7 +106,7 @@ func Stamp(ctx context.Context, q Querier, kind Kind, generation int32) error {
 		return err
 	}
 	if got != (Header{ApplicationID: kind.ApplicationID(), UserVersion: generation}) {
-		return &HeaderError{Err: ErrStampNotHeld, Found: got, Want: Want{Kind: kind, Newest: generation}}
+		return &HeaderError{Err: ErrStampNotHeld, Found: got, Want: Want{Kind: kind, Generation: generation}}
 	}
 	return nil
 }
@@ -122,7 +122,7 @@ func Stamp(ctx context.Context, q Querier, kind Kind, generation int32) error {
 // taking an existing file into a kind is its own step, never a side effect of
 // opening it. conn must not be in a transaction.
 func Create(ctx context.Context, conn *sql.Conn, kind Kind, generation int32, schema []string) (Header, error) {
-	want := Want{Kind: kind, Newest: generation, Oldest: generation}
+	want := Want{Kind: kind, Generation: generation}
 	if err := want.valid(); err != nil {
 		return Header{}, err
 	}
@@ -165,10 +165,10 @@ func createLocked(ctx context.Context, conn *sql.Conn, want Want, schema []strin
 			return h, err
 		}
 	}
-	if err := SetHeader(ctx, conn, want.Kind, want.Newest); err != nil {
+	if err := SetHeader(ctx, conn, want.Kind, want.Generation); err != nil {
 		return h, err
 	}
-	return Header{ApplicationID: want.Kind.ApplicationID(), UserVersion: want.Newest}, nil
+	return Header{ApplicationID: want.Kind.ApplicationID(), UserVersion: want.Generation}, nil
 }
 
 // schemaObjects counts the tables, indexes, views and triggers the file holds.

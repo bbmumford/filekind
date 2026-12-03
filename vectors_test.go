@@ -23,10 +23,9 @@ type vectorFile struct {
 			UserVersion   int32 `json:"userVersion"`
 		} `json:"header"`
 		Checks []struct {
-			Kind    string `json:"kind"`
-			Newest  int32  `json:"newest"`
-			Oldest  int32  `json:"oldest"`
-			Outcome string `json:"outcome"`
+			Kind       string `json:"kind"`
+			Generation int32  `json:"generation"`
+			Outcome    string `json:"outcome"`
 		} `json:"checks"`
 	} `json:"headers"`
 	Digests []struct {
@@ -99,9 +98,9 @@ func TestGoldenHeaders(t *testing.T) {
 			t.Errorf("%s: Read = %+v, %v, want %+v", v.File, h, err, want)
 		}
 		for _, c := range v.Checks {
-			_, err := Check(ctx, db, Want{Kind: kindNamed(t, c.Kind), Newest: c.Newest, Oldest: c.Oldest})
+			_, err := Check(ctx, db, Want{Kind: kindNamed(t, c.Kind), Generation: c.Generation})
 			if got := outcomeName(err); got != c.Outcome {
-				t.Errorf("%s: Check(%s %d..%d) = %s, want %s", v.File, c.Kind, c.Oldest, c.Newest, got, c.Outcome)
+				t.Errorf("%s: Check(%s %d) = %s, want %s", v.File, c.Kind, c.Generation, got, c.Outcome)
 			}
 		}
 	}

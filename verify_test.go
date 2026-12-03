@@ -43,10 +43,10 @@ func TestVerifyRefusesADamagedFileWithAnIntactHeader(t *testing.T) {
 		t.Fatalf("the damaged file's header = %+v, %v", h, err)
 	}
 	db := openForVerify(t, path)
-	if _, err := Check(context.Background(), db, Want{Kind: Fixture, Newest: 1}); err != nil {
+	if _, err := Check(context.Background(), db, Want{Kind: Fixture, Generation: 1}); err != nil {
 		t.Fatalf("Check alone passes the damaged file's header: %v", err)
 	}
-	if _, err := Verify(context.Background(), db, Want{Kind: Fixture, Newest: 1}); err == nil {
+	if _, err := Verify(context.Background(), db, Want{Kind: Fixture, Generation: 1}); err == nil {
 		t.Fatal("Verify passed a damaged file")
 	}
 }
@@ -55,13 +55,13 @@ func TestVerifyPassesAnIntactFileAndJudgesItsHeader(t *testing.T) {
 	ctx := context.Background()
 	_, path := fixture(t, "rows.db")
 	db := openForVerify(t, path)
-	if h, err := Verify(ctx, db, Want{Kind: Fixture, Newest: 1}); err != nil || h.UserVersion != 1 {
+	if h, err := Verify(ctx, db, Want{Kind: Fixture, Generation: 1}); err != nil || h.UserVersion != 1 {
 		t.Fatalf("Verify of an intact fixture = %+v, %v", h, err)
 	}
-	if _, err := Verify(ctx, db, Want{Kind: RunLedger, Newest: 2}); !errors.Is(err, ErrWrongKind) {
+	if _, err := Verify(ctx, db, Want{Kind: RunLedger, Generation: 2}); !errors.Is(err, ErrWrongKind) {
 		t.Fatalf("Verify of the wrong kind = %v", err)
 	}
-	if _, err := Verify(ctx, db, Want{Kind: 0xEE, Newest: 1}); !errors.Is(err, ErrInvalidArgument) {
+	if _, err := Verify(ctx, db, Want{Kind: 0xEE, Generation: 1}); !errors.Is(err, ErrInvalidArgument) {
 		t.Fatalf("Verify of an unregistered expectation = %v", err)
 	}
 }
@@ -82,7 +82,7 @@ func TestVerifyNamesWhatQuickCheckReports(t *testing.T) {
 		t.Fatal(err)
 	}
 	reopened := openForVerify(t, path)
-	if _, err := Verify(ctx, reopened, Want{Kind: Fixture, Newest: 1}); !errors.Is(err, ErrNotIntact) {
+	if _, err := Verify(ctx, reopened, Want{Kind: Fixture, Generation: 1}); !errors.Is(err, ErrNotIntact) {
 		t.Fatalf("Verify of a file quick_check reports on = %v, want ErrNotIntact", err)
 	}
 }

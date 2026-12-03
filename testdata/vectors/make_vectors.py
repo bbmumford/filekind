@@ -203,22 +203,22 @@ def main():
         "base3-ok.db": (PREFIX | RUN_EVENTS, 1), "base3-integer.db": (PREFIX | RUN_EVENTS, 1),
     }
     checks = {
-        "rows.db": [("fixture", 1, 0, "ok"), ("fixture", 1, 1, "ok"), ("fixture", 3, 2, "OlderGeneration"),
-                    ("runLedger", 2, 0, "WrongKind"), ("auditSegment", 1, 0, "WrongKind")],
-        "rows-relaid.db": [("fixture", 1, 0, "ok")],
-        "unstamped.db": [("fixture", 1, 0, "Unstamped")],
-        "empty.db": [("fixture", 1, 0, "Unstamped")],
-        "foreign.db": [("fixture", 1, 0, "ForeignFile")],
-        "unknown-kind.db": [("fixture", 1, 0, "UnknownKind")],
-        "newer.db": [("fixture", 1, 0, "NewerGeneration"), ("fixture", 2, 0, "ok"), ("fixture", 2, 2, "ok")],
-        "no-generation.db": [("fixture", 1, 0, "NoGeneration")],
-        "base3-ok.db": [("runEvents", 1, 0, "ok"), ("fixture", 1, 0, "WrongKind")],
+        "rows.db": [("fixture", 1, "ok"), ("fixture", 3, "OlderGeneration"),
+                    ("runLedger", 2, "WrongKind"), ("auditSegment", 1, "WrongKind")],
+        "rows-relaid.db": [("fixture", 1, "ok")],
+        "unstamped.db": [("fixture", 1, "Unstamped")],
+        "empty.db": [("fixture", 1, "Unstamped")],
+        "foreign.db": [("fixture", 1, "ForeignFile")],
+        "unknown-kind.db": [("fixture", 1, "UnknownKind")],
+        "newer.db": [("fixture", 1, "NewerGeneration"), ("fixture", 2, "ok"), ("fixture", 3, "OlderGeneration")],
+        "no-generation.db": [("fixture", 1, "NoGeneration")],
+        "base3-ok.db": [("runEvents", 1, "ok"), ("fixture", 1, "WrongKind")],
     }
     for file, (app, version) in headers.items():
         vectors["headers"].append({
             "file": file,
             "header": {"applicationId": signed32(app), "userVersion": version},
-            "checks": [{"kind": k, "newest": n, "oldest": o, "outcome": out} for k, n, o, out in checks.get(file, [])],
+            "checks": [{"kind": k, "generation": g, "outcome": out} for k, g, out in checks.get(file, [])],
         })
 
     items = {"kind": "fixture", "set": "items", "table": "items", "columns": ITEM_COLS, "key": ["k"], "unsignedKey": True}

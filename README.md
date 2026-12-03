@@ -33,7 +33,7 @@ go-libsql or modernc. It uses no cgo. Package
 modernc SQLite, so only a program that imports it links an engine.
 
 ```go
-h, err := filekind.Check(ctx, db, filekind.Want{Kind: filekind.AuditSegment, Newest: 1})
+h, err := filekind.Check(ctx, db, filekind.Want{Kind: filekind.AuditSegment, Generation: 1})
 if errors.Is(err, filekind.ErrNewerGeneration) {
 	// written by a newer release: refuse it, never guess at it
 }
@@ -66,12 +66,12 @@ closed it; a pool the process opens through Turso for its own use is judged by
 ```go
 // The file's size is checked against the bound before it is opened read-only
 // through modernc SQLite with query_only on and trusted_schema off.
-h, err := sqliteverify.File(ctx, path, filekind.Want{Kind: filekind.AuditSegment, Newest: 1}, 64<<20)
+h, err := sqliteverify.File(ctx, path, filekind.Want{Kind: filekind.AuditSegment, Generation: 1}, 64<<20)
 
 // Or keep the safe connection to digest the file after verifying it.
 db, err := sqliteverify.Open(path, 64<<20)
 defer db.Close()
-h, err = filekind.Verify(ctx, db, filekind.Want{Kind: filekind.AuditSegment, Newest: 1})
+h, err = filekind.Verify(ctx, db, filekind.Want{Kind: filekind.AuditSegment, Generation: 1})
 d, err := filekind.DigestRows(ctx, db, rowSet)
 ```
 

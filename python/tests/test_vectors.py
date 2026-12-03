@@ -31,7 +31,7 @@ class GoldenVectors(unittest.TestCase):
             conn = connect(path)
             self.assertEqual(filekind.read_header(conn), want, case["file"])
             for c in case["checks"]:
-                got = outcome(lambda: filekind.check(conn, filekind.Want(c["kind"], c["newest"], c["oldest"])))
+                got = outcome(lambda: filekind.check(conn, filekind.Want(c["kind"], c["generation"])))
                 self.assertEqual(got, c["outcome"], f'{case["file"]} {c}')
             conn.close()
 

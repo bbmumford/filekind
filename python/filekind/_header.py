@@ -25,22 +25,16 @@ class Header:
 
 @dataclass(frozen=True)
 class Want:
-    """What a reader expects: a kind and the generations its code reads.
-    oldest 0 reads every generation from 1 to newest."""
+    """What a reader expects: a kind and the one generation its code reads."""
 
     kind: object
-    newest: int
-    oldest: int = 0
-
-    def floor(self) -> int:
-        return 1 if self.oldest == 0 else self.oldest
+    generation: int
 
 
 def _valid(want: Want) -> int:
     byte = kind_byte(want.kind)
-    if isinstance(want.newest, bool) or not isinstance(want.newest, int) or want.newest < 1 \
-            or not isinstance(want.oldest, int) or want.oldest < 0 or want.floor() > want.newest:
-        raise E.InvalidArgument(f"generations {want.oldest} to {want.newest}")
+    if isinstance(want.generation, bool) or not isinstance(want.generation, int) or want.generation < 1:
+        raise E.InvalidArgument(f"generation {want.generation}")
     return byte
 
 
@@ -68,7 +62,7 @@ def read_header(conn) -> Header:
 
 
 def expect(header: Header, want: Want) -> None:
-    """Refuse a header unless it holds want's kind at a generation want reads.
+    """Refuse a header unless it holds want's kind at want's generation.
     The refusals are tried in a fixed order so one header earns one name."""
     byte = _valid(want)
 
@@ -87,9 +81,9 @@ def expect(header: Header, want: Want) -> None:
         raise refuse(E.WrongKind)
     if header.user_version < 1:
         raise refuse(E.NoGeneration)
-    if header.user_version > want.newest:
+    if header.user_version > want.generation:
         raise refuse(E.NewerGeneration)
-    if header.user_version < want.floor():
+    if header.user_version < want.generation:
         raise refuse(E.OlderGeneration)
 
 
@@ -166,7 +160,7 @@ def create(conn, kind, generation: int, schema=()) -> Header:
     is then checkpointed. An unstamped file that already has a schema is refused
     with Unstamped. conn must be in autocommit (isolation_level None) and not
     in a transaction."""
-    want = Want(kind, generation, generation)
+    want = Want(kind, generation)
     _valid(want)
     if conn.in_transaction:
         raise E.InvalidArgument("create needs a connection outside a transaction")

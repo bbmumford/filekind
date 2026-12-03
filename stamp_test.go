@@ -162,7 +162,7 @@ func TestCreateRunsOnceUnderARace(t *testing.T) {
 		}
 	}
 	db := openFile(t, path)
-	if h, err := Check(ctx, db, Want{Kind: Fixture, Newest: 1}); err != nil {
+	if h, err := Check(ctx, db, Want{Kind: Fixture, Generation: 1}); err != nil {
 		t.Fatalf("Check after the race: %+v, %v", h, err)
 	}
 	if n, err := schemaObjects(ctx, db); err != nil || n != 2 { // the table and its primary-key index

@@ -73,9 +73,8 @@ func Read(ctx context.Context, q Querier) (Header, error) {
 	return h, rows.Close()
 }
 
-// Check reads the header and refuses it unless it holds want's kind at a
-// generation want reads. It returns the header it read either way, so a caller
-// that accepts an older generation knows which one it holds.
+// Check reads the header and refuses it unless it holds want's kind at want's
+// generation. It returns the header it read either way.
 func Check(ctx context.Context, q Querier, want Want) (Header, error) {
 	if err := want.valid(); err != nil {
 		return Header{}, err
@@ -111,23 +110,23 @@ func (h Header) Expect(want Want) error {
 	if h.UserVersion < 1 {
 		return refuse(ErrNoGeneration)
 	}
-	if h.UserVersion > want.Newest {
+	if h.UserVersion > want.Generation {
 		return refuse(ErrNewerGeneration)
 	}
-	if h.UserVersion < want.oldest() {
+	if h.UserVersion < want.Generation {
 		return refuse(ErrOlderGeneration)
 	}
 	return nil
 }
 
-// valid refuses a Want no file could satisfy: an unregistered kind, a newest
-// generation below 1, or an oldest above the newest.
+// valid refuses a Want no file could satisfy: an unregistered kind or a
+// generation below 1.
 func (w Want) valid() error {
 	if _, ok := Lookup(w.Kind); !ok {
 		return fmt.Errorf("%w: expected kind 0x%02x is not registered", ErrInvalidArgument, uint8(w.Kind))
 	}
-	if w.Newest < 1 || w.Oldest < 0 || w.oldest() > w.Newest {
-		return fmt.Errorf("%w: generations %d to %d", ErrInvalidArgument, w.oldest(), w.Newest)
+	if w.Generation < 1 {
+		return fmt.Errorf("%w: generation %d", ErrInvalidArgument, w.Generation)
 	}
 	return nil
 }

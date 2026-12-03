@@ -59,20 +59,19 @@ class Header(unittest.TestCase):
 
     def test_check_names_every_refusal(self):
         cases = [
-            (FIXTURE, 1, ("fixture", 1, 0), "ok"),
-            (FIXTURE, 1, ("fixture", 3, 0), "ok"),
-            (FIXTURE, 3, ("fixture", 3, 0), "ok"),
-            (FIXTURE, 2, ("fixture", 3, 2), "ok"),
-            (0, 0, ("fixture", 1, 0), "Unstamped"),
-            (0, 4, ("fixture", 1, 0), "Unstamped"),
-            (0x12345678, 1, ("fixture", 1, 0), "ForeignFile"),
-            (-1, 1, ("fixture", 1, 0), "ForeignFile"),
-            (0x4F5242EE, 1, ("fixture", 1, 0), "UnknownKind"),
-            (RUN_LEDGER, 1, ("fixture", 1, 0), "WrongKind"),
-            (FIXTURE, 0, ("fixture", 1, 0), "NoGeneration"),
-            (FIXTURE, -2, ("fixture", 1, 0), "NoGeneration"),
-            (FIXTURE, 2, ("fixture", 1, 0), "NewerGeneration"),
-            (FIXTURE, 1, ("fixture", 3, 2), "OlderGeneration"),
+            (FIXTURE, 1, ("fixture", 1), "ok"),
+            (FIXTURE, 3, ("fixture", 3), "ok"),
+            (0, 0, ("fixture", 1), "Unstamped"),
+            (0, 4, ("fixture", 1), "Unstamped"),
+            (0x12345678, 1, ("fixture", 1), "ForeignFile"),
+            (-1, 1, ("fixture", 1), "ForeignFile"),
+            (0x4F5242EE, 1, ("fixture", 1), "UnknownKind"),
+            (RUN_LEDGER, 1, ("fixture", 1), "WrongKind"),
+            (FIXTURE, 0, ("fixture", 1), "NoGeneration"),
+            (FIXTURE, -2, ("fixture", 1), "NoGeneration"),
+            (FIXTURE, 2, ("fixture", 1), "NewerGeneration"),
+            (FIXTURE, 1, ("fixture", 3), "OlderGeneration"),
+            (FIXTURE, 2, ("fixture", 3), "OlderGeneration"),
         ]
         for i, (app, version, want, expected) in enumerate(cases):
             conn = self.conn(f"c{i}.db")
@@ -84,7 +83,7 @@ class Header(unittest.TestCase):
     def test_check_refuses_an_expectation_no_file_meets(self):
         conn = self.conn()
         for want in (filekind.Want(0xEE, 1), filekind.Want(0, 1), filekind.Want("fixture", 0),
-                     filekind.Want("fixture", 2, 3), filekind.Want("fixture", 2, -1), filekind.Want(True, 1)):
+                     filekind.Want("fixture", -1), filekind.Want(True, 1)):
             with self.assertRaises(filekind.InvalidArgument):
                 filekind.check(conn, want)
 

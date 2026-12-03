@@ -368,33 +368,23 @@
   {
    "checks": [
     {
+     "generation": 1,
      "kind": "fixture",
-     "newest": 1,
-     "oldest": 0,
      "outcome": "ok"
     },
     {
+     "generation": 3,
      "kind": "fixture",
-     "newest": 1,
-     "oldest": 1,
-     "outcome": "ok"
-    },
-    {
-     "kind": "fixture",
-     "newest": 3,
-     "oldest": 2,
      "outcome": "OlderGeneration"
     },
     {
+     "generation": 2,
      "kind": "runLedger",
-     "newest": 2,
-     "oldest": 0,
      "outcome": "WrongKind"
     },
     {
+     "generation": 1,
      "kind": "auditSegment",
-     "newest": 1,
-     "oldest": 0,
      "outcome": "WrongKind"
     }
    ],
@@ -407,9 +397,8 @@
   {
    "checks": [
     {
+     "generation": 1,
      "kind": "fixture",
-     "newest": 1,
-     "oldest": 0,
      "outcome": "ok"
     }
    ],
@@ -422,9 +411,8 @@
   {
    "checks": [
     {
+     "generation": 1,
      "kind": "fixture",
-     "newest": 1,
-     "oldest": 0,
      "outcome": "Unstamped"
     }
    ],
@@ -437,9 +425,8 @@
   {
    "checks": [
     {
+     "generation": 1,
      "kind": "fixture",
-     "newest": 1,
-     "oldest": 0,
      "outcome": "ForeignFile"
     }
    ],
@@ -452,9 +439,8 @@
   {
    "checks": [
     {
+     "generation": 1,
      "kind": "fixture",
-     "newest": 1,
-     "oldest": 0,
      "outcome": "UnknownKind"
     }
    ],
@@ -467,22 +453,19 @@
   {
    "checks": [
     {
+     "generation": 1,
      "kind": "fixture",
-     "newest": 1,
-     "oldest": 0,
      "outcome": "NewerGeneration"
     },
     {
+     "generation": 2,
      "kind": "fixture",
-     "newest": 2,
-     "oldest": 0,
      "outcome": "ok"
     },
     {
+     "generation": 3,
      "kind": "fixture",
-     "newest": 2,
-     "oldest": 2,
-     "outcome": "ok"
+     "outcome": "OlderGeneration"
     }
    ],
    "file": "newer.db",
@@ -494,9 +477,8 @@
   {
    "checks": [
     {
+     "generation": 1,
      "kind": "fixture",
-     "newest": 1,
-     "oldest": 0,
      "outcome": "NoGeneration"
     }
    ],
@@ -509,9 +491,8 @@
   {
    "checks": [
     {
+     "generation": 1,
      "kind": "fixture",
-     "newest": 1,
-     "oldest": 0,
      "outcome": "Unstamped"
     }
    ],
@@ -524,15 +505,13 @@
   {
    "checks": [
     {
+     "generation": 1,
      "kind": "runEvents",
-     "newest": 1,
-     "oldest": 0,
      "outcome": "ok"
     },
     {
+     "generation": 1,
      "kind": "fixture",
-     "newest": 1,
-     "oldest": 0,
      "outcome": "WrongKind"
     }
    ],

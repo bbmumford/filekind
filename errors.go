@@ -21,9 +21,9 @@ var (
 	ErrWrongKind = errors.New("filekind: file is a different kind")
 	// ErrNoGeneration: the right kind with a user_version below 1.
 	ErrNoGeneration = errors.New("filekind: file carries no format generation")
-	// ErrNewerGeneration: a format generation newer than the caller reads.
+	// ErrNewerGeneration: a format generation newer than the one the caller reads.
 	ErrNewerGeneration = errors.New("filekind: format generation is newer than this reader")
-	// ErrOlderGeneration: a format generation older than the caller reads.
+	// ErrOlderGeneration: a format generation older than the one the caller reads.
 	ErrOlderGeneration = errors.New("filekind: format generation is older than this reader")
 )
 
@@ -68,12 +68,11 @@ var (
 	ErrBinaryNumber = errors.New("filekind: base-3 kind holds a binary number")
 )
 
-// Want is what a reader expects of a file: its kind and the generations its
-// code reads. Oldest 0 reads every generation from 1 up to Newest.
+// Want is what a reader expects of a file: its kind and the one format
+// generation its code reads.
 type Want struct {
-	Kind   Kind
-	Newest int32
-	Oldest int32
+	Kind       Kind
+	Generation int32
 }
 
 // HeaderError is a header refusal with the values that caused it. It carries
@@ -85,15 +84,8 @@ type HeaderError struct {
 }
 
 func (e *HeaderError) Error() string {
-	return fmt.Sprintf("%v: application_id 0x%08x user_version %d, want %s generation %d to %d",
-		e.Err, uint32(e.Found.ApplicationID), e.Found.UserVersion, e.Want.Kind, e.Want.oldest(), e.Want.Newest)
+	return fmt.Sprintf("%v: application_id 0x%08x user_version %d, want %s generation %d",
+		e.Err, uint32(e.Found.ApplicationID), e.Found.UserVersion, e.Want.Kind, e.Want.Generation)
 }
 
 func (e *HeaderError) Unwrap() error { return e.Err }
-
-func (w Want) oldest() int32 {
-	if w.Oldest == 0 {
-		return 1
-	}
-	return w.Oldest
-}

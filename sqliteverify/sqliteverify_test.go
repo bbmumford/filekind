@@ -51,7 +51,7 @@ func size(t *testing.T, path string) int64 {
 	return fi.Size()
 }
 
-var want = filekind.Want{Kind: filekind.Fixture, Newest: 1}
+var want = filekind.Want{Kind: filekind.Fixture, Generation: 1}
 
 func TestFileVerifiesAStampedFileAtItsBound(t *testing.T) {
 	path := written(t, "a.db")
@@ -59,7 +59,7 @@ func TestFileVerifiesAStampedFileAtItsBound(t *testing.T) {
 	if err != nil || h != (filekind.Header{ApplicationID: filekind.Fixture.ApplicationID(), UserVersion: 1}) {
 		t.Fatalf("File = %+v, %v", h, err)
 	}
-	if _, err := File(context.Background(), path, filekind.Want{Kind: filekind.RunLedger, Newest: 1}, size(t, path)); !errors.Is(err, filekind.ErrWrongKind) {
+	if _, err := File(context.Background(), path, filekind.Want{Kind: filekind.RunLedger, Generation: 1}, size(t, path)); !errors.Is(err, filekind.ErrWrongKind) {
 		t.Fatalf("File of the wrong kind = %v, want ErrWrongKind", err)
 	}
 }

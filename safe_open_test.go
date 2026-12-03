@@ -17,11 +17,11 @@ func TestVerifyRefusesAConnectionThatCanWriteOrTrustsTheSchema(t *testing.T) {
 		"query_only off":    "file:" + path + "?_pragma=trusted_schema(0)",
 		"trusted_schema on": "file:" + path + "?mode=ro&_pragma=query_only(1)&_pragma=trusted_schema(1)",
 	} {
-		if _, err := Verify(ctx, openFile(t, dsn), Want{Kind: Fixture, Newest: 1}); !errors.Is(err, ErrUnsafeOpen) {
+		if _, err := Verify(ctx, openFile(t, dsn), Want{Kind: Fixture, Generation: 1}); !errors.Is(err, ErrUnsafeOpen) {
 			t.Errorf("Verify with %s = %v, want ErrUnsafeOpen", name, err)
 		}
 	}
-	if _, err := Verify(ctx, openForVerify(t, path), Want{Kind: Fixture, Newest: 1}); err != nil {
+	if _, err := Verify(ctx, openForVerify(t, path), Want{Kind: Fixture, Generation: 1}); err != nil {
 		t.Fatalf("Verify on a safe connection = %v", err)
 	}
 }
@@ -48,11 +48,11 @@ func TestVerifyRefusesAConnectionThatDoesNotReportASetting(t *testing.T) {
 	_, path := fixture(t, "rows.db")
 	db := openForVerify(t, path)
 	for _, pragma := range []string{"query_only", "trusted_schema"} {
-		if _, err := Verify(ctx, unreported{db, pragma}, Want{Kind: Fixture, Newest: 1}); !errors.Is(err, ErrUnsafeOpen) {
+		if _, err := Verify(ctx, unreported{db, pragma}, Want{Kind: Fixture, Generation: 1}); !errors.Is(err, ErrUnsafeOpen) {
 			t.Errorf("Verify with no %s row = %v, want ErrUnsafeOpen", pragma, err)
 		}
 	}
-	if _, err := Verify(ctx, unreported{db, "journal_mode"}, Want{Kind: Fixture, Newest: 1}); err != nil {
+	if _, err := Verify(ctx, unreported{db, "journal_mode"}, Want{Kind: Fixture, Generation: 1}); err != nil {
 		t.Fatalf("Verify with both settings reported = %v", err)
 	}
 }
