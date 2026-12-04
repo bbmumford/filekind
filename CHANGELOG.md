@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/bbmumford/filekind/compare/v0.2.0...v0.3.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* Want.Newest is renamed Want.Generation and Want.Oldest is removed; the Python Want is Want(kind, generation).
+
+### Code Refactoring
+
+* a reader names the one format generation it reads ([4425d20](https://github.com/bbmumford/filekind/commit/4425d20eeb0a41afedc40cb57044fb772c9614f9))
+
 ## [0.2.0](https://github.com/bbmumford/filekind/compare/v0.1.2...v0.2.0) (2026-11-28)
 
 
